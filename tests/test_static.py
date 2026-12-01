@@ -8,7 +8,7 @@ class StaticTests(unittest.TestCase):
     def test_relative_assets_exist(self):
         html = (ROOT/'public/index.html').read_text(encoding='utf-8')
         for path in re.findall(r'(?:src|href)="(\./[^"]+)"', html):
-            self.assertTrue((ROOT/'public'/path).exists(), path)
+            self.assertTrue((ROOT/'public'/path.split('?')[0]).exists(), path)
         self.assertNotIn('authDialog', html)
         self.assertNotIn('signin', html)
 
