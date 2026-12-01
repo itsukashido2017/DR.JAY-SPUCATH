@@ -20,6 +20,6 @@ class StaticTests(unittest.TestCase):
     def test_deployment_only_uploads_public(self):
         workflow = (ROOT/'.github/workflows/pages.yml').read_text(encoding='utf-8')
         self.assertIn('path: public', workflow)
-        self.assertIn('actions/deploy-pages@v4', workflow)
+        self.assertIn('actions/deploy-pages@v5.0.1', workflow)
 
 if __name__ == '__main__': unittest.main()
