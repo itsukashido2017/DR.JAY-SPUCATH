@@ -1,6 +1,14 @@
-# Orbit — GitHub Pages edition
+# Orbit — Cloud AI on GitHub Pages
 
-เว็บแชท AI ภาษาอังกฤษแบบ static ไม่มี backend ไม่มีสมาชิก ไม่มี API key และไม่บันทึกประวัติ แต่ละคำถามเริ่มใหม่ เหลือเฉพาะคำถาม/คำตอบล่าสุดบนจอ รีเฟรชแล้วหาย
+เว็บแชท AI ภาษาอังกฤษสำหรับงานนักศึกษา เปิดบนมือถือและคอมพิวเตอร์ได้ ไม่ต้องมี GPU หรือดาวน์โหลดโมเดล ไม่มีบัญชีผู้ใช้และไม่เก็บประวัติ แต่ละคำถามเริ่มใหม่ รีเฟรชแล้วข้อความบนจอหาย
+
+- เว็บ: https://itsukashido2017.github.io/Orbit/
+- Repository: https://github.com/itsukashido2017/Orbit
+- AI endpoint: https://orbit-ai.ochigamerjack.workers.dev/chat
+
+## โครงสร้าง
+
+`public/` เป็นหน้าเว็บ static บน GitHub Pages ส่งคำถามไป `cloudflare/worker.mjs` ซึ่งเรียก Workers AI ผ่าน binding `AI` และส่งคำตอบทยอยกลับแบบ SSE ใช้โมเดลเดียว `@cf/meta/llama-3.3-70b-instruct-fp8-fast` ไม่มี API key ในหน้าเว็บ
 
 ## เปิดบนเครื่อง
 
@@ -8,50 +16,49 @@
 python server.py
 ```
 
-เปิด http://127.0.0.1:8000 แล้วกด Load AI → Download & load AI รอโหลดเสร็จแล้วส่งคำถาม
-Python เป็นเพียงตัวเปิดไฟล์ static สำหรับ preview ไม่ประมวลผล AI ไม่ต้องใช้ Python บน GitHub Pages
+เปิด http://127.0.0.1:8000 แล้วพิมพ์คำถามได้เลย ต้องมีอินเทอร์เน็ตเพื่อเรียก AI
 
-## ขึ้น GitHub Pages
+## การ deploy
 
-1. สร้าง repository สำหรับ Orbit แล้วอัปโหลด `public/` และ `.github/workflows/pages.yml` โดยคงโครงสร้างโฟลเดอร์ไว้
-2. ไป Settings → Pages → Build and deployment → Source เลือก **GitHub Actions**
-3. Push เข้า branch `main` หรือ `master` หรือไป Actions → **pages build and deployment** → Run workflow
-4. เมื่อ deployment สำเร็จ เปิด URL ที่แสดงใน Settings → Pages
+GitHub Settings → Pages → Source: GitHub Actions แล้ว push เข้า `main` Workflow **pages build and deployment** จะตรวจ JavaScript และ deploy เฉพาะ `public/` ใช้ relative paths รองรับ URL ใต้ชื่อ repository
 
-Workflow deploy เฉพาะ `public/` ไม่ส่ง Python, ฐานข้อมูลเก่า หรือไฟล์ทดสอบขึ้นเว็บ ใช้ relative paths จึงรองรับ URL แบบ `https://username.github.io/repository/` ไม่ต้อง npm install หรือ build และไม่ต้องตั้ง secrets
-Repository: https://github.com/itsukashido2017/Orbit
-URL เมื่อ deploy สำเร็จ: https://itsukashido2017.github.io/Orbit/
+Worker แยก deploy ผ่าน Cloudflare Dashboard: เปิด `orbit-ai` → Edit code → วางเนื้อหา `cloudflare/worker.mjs` → Deploy โดยมี Workers AI binding ชื่อ `AI` อยู่แล้ว การ push GitHub จะอัปเดตเฉพาะหน้าเว็บ ไม่อัปเดต Worker อัตโนมัติ
 
-## AI และข้อจำกัด
+สำหรับบัญชีใหม่ สร้าง Worker เพิ่ม binding `AI` แล้วแก้ API URL ใน `public/app.js` และ allowed origins ใน Worker ให้ตรงกับโดเมนเว็บ หากใช้ Wrangler มี config ที่ `cloudflare/wrangler.jsonc`
 
-- WebLLM 0.2.79 โหลด `Qwen2.5-1.5B-Instruct-q4f16_1-MLC` ทำงานใน Web Worker บน GPU ของผู้ใช้
-- ต้องรองรับ WebGPU และ shader-f16 พร้อม GPU memory ราว 2 GB บวกพื้นที่สำหรับ browser; แนะนำทดสอบเครื่องจริงที่จะใช้ส่งงาน
-- ดาวน์โหลดโมเดลหลายร้อย MB ครั้งแรก อาจใช้เวลาหลายนาที มี progress และปุ่มยกเลิก
-- โมเดล/ไลบรารีดาวน์โหลดจาก jsDelivr, Hugging Face และ GitHub ต้องมีอินเทอร์เน็ตครั้งแรก อาจต้องดาวน์โหลดใหม่ถ้า browser ล้าง cache
-- ไม่มี API fee แต่ใช้เน็ตและทรัพยากรเครื่อง โมเดลขนาดเล็กตอบง่ายๆ ได้ แต่ไม่รับประกันความสามารถเท่าระบบ AI ขนาดใหญ่
-- ไม่ค้นเว็บ ไม่วิเคราะห์ภาพ รองรับ TXT UTF-8 และ PDF ที่มีข้อความเลือกได้ (ไม่ทำ OCR) สูงสุด 2 MB / 5 หน้า และข้อความที่สกัดได้ไม่เกิน 2,000 bytes
-- คำถามรวมไฟล์ไม่เกิน 2,400 UTF-8 bytes เพื่อเหลือ context สำหรับคำตอบ จำกัดคำตอบ 512 tokens
-- คำถามใหม่ไม่เห็นคำถามเก่า `resetChat()` ก่อนและหลังทุกคำตอบ ไม่มี localStorage/sessionStorage/cookie เก็บบทสนทนา cache ของโมเดลไม่ใช่ประวัติผู้ใช้
-- Stop หยุด Worker ทันที ต้อง Load AI ใหม่ แต่ใช้ cache ของโมเดลซ้ำได้
-- หากอุปกรณ์ไม่รองรับ จะแจ้ง error ไม่แสดงคำตอบจำลองแทน AI
+## ฟรีและข้อจำกัด
 
-โค้ด backend เก่าถูกแทนที่แล้ว โฟลเดอร์ `data/` เก่าถ้ามีไม่ได้ใช้งานและถูก ignore อย่าอัปโหลดข้อมูลเก่านั้นไป GitHub
+ตรวจสอบบัญชีเป็น Workers **Free** แล้วเมื่อ 1 ธันวาคม 2026 มีโควตา Workers AI รวม 10,000 neurons ต่อวันต่อบัญชี เมื่อหมดจะใช้งานไม่ได้จนโควตารีเซ็ต 00:00 UTC (07:00 เวลาไทย) จำนวนคำถามขึ้นกับความยาวข้อความ ไม่ได้ใช้ฟรีแบบไม่จำกัด อย่าอัปเกรดเป็น Paid หากต้องการคงค่าใช้จ่ายเป็นศูนย์
+
+- ตอบคำถามทั่วไปภาษาอังกฤษ ไม่มีการค้นเว็บสด คำตอบอาจผิดได้
+- รองรับ TXT UTF-8 และ PDF ที่มีข้อความเลือกได้ สูงสุด 2 MB / 5 หน้า / ข้อความสกัด 12,000 UTF-8 bytes ไม่รองรับภาพ, OCR, Word หรือ Excel
+- คำถามรวมไฟล์สูงสุด 16,000 bytes จำกัดคำตอบ 768 tokens
+- Stop ยกเลิกการรับคำตอบในเบราว์เซอร์ แต่ไม่ได้รับประกันหยุด compute ที่ผู้ให้บริการทันที
+- มีการจำกัด burst แบบ best-effort ต่อ IP ในแต่ละ Worker isolate ที่ 6 ครั้งต่อนาที ไม่ใช่ระบบ rate limit ทั่วโลก
+- Endpoint เป็นสาธารณะ ไม่มี login; CORS ไม่ใช่ระบบยืนยันตัวตน ผู้ใช้อื่นอาจใช้โควตาร่วมจนหมดได้
+
+## ข้อมูลผู้ใช้
+
+แอปไม่บันทึกข้อความลงฐานข้อมูล, localStorage, sessionStorage หรือ cookie แสดงเฉพาะคำถามและคำตอบล่าสุดในหน่วยความจำ คำถามและข้อความที่สกัดจากเอกสารถูกส่งให้ Cloudflare Workers AI ประมวลผล โค้ดไม่ log เนื้อหาบทสนทนา ผู้ให้บริการ Cloudflare/GitHub อาจประมวลผล metadata ตามนโยบายตนเอง PDF.js โหลดจาก jsDelivr
+
+โฟลเดอร์ `data/` เก่าถ้ามีไม่ได้ใช้งานและถูก ignore อย่าอัปโหลดข้อมูลเก่านั้น
 
 ## ทดสอบ
 
 ```powershell
 python -m unittest discover -s tests -v
 node --check public/app.js
-node --check public/ai-worker.js
+node --check public/stream.js
+node --check cloudflare/worker.mjs
 node --test tests/worker.test.mjs
 ```
 
-ทดสอบ static paths, deployment scope และ worker streaming/reset ด้วย mock engine แยกจากการทดสอบ inference จริงบน GPU
+ทดสอบ validation, CORS, ขนาดข้อมูล, rate limit, provider errors และ SSE ที่แบ่ง UTF-8 ข้าม chunk รวมทั้งตรวจ static assets และขอบเขต deployment การทดสอบ unit ใช้ mock AI; ควรลองส่งคำถามกับ endpoint จริงหลังเปลี่ยนโมเดลหรือ deploy
 
-## แหล่งอ้างอิงและสิทธิ์ใช้งาน
+## อ้างอิง
 
-- WebLLM: https://webllm.mlc.ai/docs/user/basic_usage.html (Apache 2.0)
-- โมเดล: https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f16_1-MLC
-- Qwen license: https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct/blob/main/LICENSE
-- PDF.js: https://github.com/mozilla/pdf.js (Apache 2.0)
+- Workers AI model: https://developers.cloudflare.com/workers-ai/models/llama-3.3-70b-instruct-fp8-fast/
+- Free quota: https://developers.cloudflare.com/workers-ai/platform/pricing/
+- Data usage: https://developers.cloudflare.com/workers-ai/platform/data-usage/
+- PDF.js (Apache 2.0): https://github.com/mozilla/pdf.js
 - GitHub Pages: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages

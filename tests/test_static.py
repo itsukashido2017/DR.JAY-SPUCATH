@@ -12,9 +12,9 @@ class StaticTests(unittest.TestCase):
         self.assertNotIn('authDialog', html)
         self.assertNotIn('signin', html)
 
-    def test_no_backend_or_transcript_storage(self):
+    def test_no_gpu_or_transcript_storage(self):
         js = (ROOT/'public/app.js').read_text(encoding='utf-8')
-        for forbidden in ['/api/', 'localStorage', 'sessionStorage', 'document.cookie', 'GEMINI_API_KEY']:
+        for forbidden in ['navigator.gpu', 'localStorage', 'sessionStorage', 'document.cookie', 'GEMINI_API_KEY']:
             self.assertNotIn(forbidden, js)
 
     def test_deployment_only_uploads_public(self):
