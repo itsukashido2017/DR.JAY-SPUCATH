@@ -1,11 +1,11 @@
 # DR.JAY SPUCATH — Cloud AI on GitHub Pages
 
-ชื่อแอป: **DR.JAY SPUCATH** ตามข้อกำหนดอาจารย์ (ชื่อ repository และ URL เดิมยังใช้งานได้)
+ชื่อแอป: **DR.JAY SPUCATH** ตามข้อกำหนดอาจารย์ (repository และลิงก์เว็บใช้ DR.JAY-SPUCATH)
 
 เว็บแชท AI ภาษาอังกฤษสำหรับงานนักศึกษา เปิดบนมือถือและคอมพิวเตอร์ได้ ไม่ต้องมี GPU หรือดาวน์โหลดโมเดล ไม่มีบัญชีผู้ใช้และไม่เก็บประวัติ แต่ละคำถามเริ่มใหม่ รีเฟรชแล้วข้อความบนจอหาย
 
-- เว็บ: https://itsukashido2017.github.io/Orbit/
-- Repository: https://github.com/itsukashido2017/Orbit
+- เว็บ: https://itsukashido2017.github.io/DR.JAY-SPUCATH/
+- Repository: https://github.com/itsukashido2017/DR.JAY-SPUCATH
 - AI endpoint: https://orbit-ai.ochigamerjack.workers.dev/chat
 
 ## โครงสร้าง
